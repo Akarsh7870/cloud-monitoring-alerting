@@ -1,0 +1,18 @@
+groups:
+  - name: cloud-service-alerts
+    rules:
+      - alert: HighCPU
+        expr: avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) < 0.2
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "CPU above 80% for 10 minutes" }
+      - alert: ServiceDown
+        expr: up == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "Target unreachable — page on-call" }
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: "5xx error rate above 5%" }
